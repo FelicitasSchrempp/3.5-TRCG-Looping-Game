@@ -117,13 +117,17 @@ public class DialogueController : MonoBehaviour
     private void OpenDialogue()
     {
         dialogueBox.gameObject.SetActive(true);
-        
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
     }
 
     private void CloseDialogue()
     {
         EventSystem.current.SetSelectedGameObject(null);
         dialogueBox.gameObject.SetActive(false);
+        
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
 
         StartCoroutine(DelayDialogueEndEvent());
         
