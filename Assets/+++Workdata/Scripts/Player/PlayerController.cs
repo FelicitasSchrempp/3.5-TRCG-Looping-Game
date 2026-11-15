@@ -221,6 +221,12 @@ public class PlayerController : MonoBehaviour
         _verticalVelocity = 0f;
         gravity = 0f;
     }
+    
+    public void ResumeGravity()
+    {
+        _dontFall = false;
+        gravity = -9.81f;
+    }
 
     #endregion
 

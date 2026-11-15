@@ -23,6 +23,8 @@ public class PlayerInput : MonoBehaviour
   private InputAction _sprintAction;
   private InputAction _jumpAction;
   
+  private InputAction _pauseAction;
+  
   private Vector2 _moveInput;
   public Vector2 MoveInput => _moveInput;
   
@@ -41,6 +43,8 @@ public class PlayerInput : MonoBehaviour
     _crouchAction = _inputActions.Player.Crouch;
     _sprintAction = _inputActions.Player.Sprint;
     _jumpAction = _inputActions.Player.Jump;
+    
+    _pauseAction = _inputActions.UI.Pause;
   }
 
   private void OnEnable()
@@ -81,6 +85,8 @@ public class PlayerInput : MonoBehaviour
     _sprintAction.canceled += Sprint;
     
     _jumpAction.performed += Jump;
+    
+    _pauseAction.performed += Pause;
   }
   
   private void UnSubscribeInputs()
@@ -100,6 +106,8 @@ public class PlayerInput : MonoBehaviour
     _sprintAction.canceled -= Sprint;
     
     _jumpAction.performed -= Jump;
+    
+    _pauseAction.performed -= Pause;
   }
 
   public void EnableInputs()
@@ -151,6 +159,11 @@ public class PlayerInput : MonoBehaviour
   private void Jump(InputAction.CallbackContext ctx)
   {
     OnJumpPressed?.Invoke();
+  }
+
+  private void Pause(InputAction.CallbackContext ctx)
+  {
+    MenuManager.OnPause?.Invoke();
   }
   
   #endregion
