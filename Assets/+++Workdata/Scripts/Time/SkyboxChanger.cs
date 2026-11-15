@@ -63,6 +63,7 @@ public class SkyboxChanger : MonoBehaviour
     public bool returnedItem = false;
     
     public bool inWinMenu = false;
+    public bool inTransition = false;
 
     private void Awake()
     {
@@ -164,6 +165,9 @@ public class SkyboxChanger : MonoBehaviour
     public void CallTransition()
     {
         if (inWinMenu) return;
+
+        inTransition = true;
+        
         StartCoroutine(Transition());
     }
 

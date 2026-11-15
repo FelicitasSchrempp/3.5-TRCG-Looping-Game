@@ -13,7 +13,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float walkBobAmount = 0.05f;
     
     [Header("Gravity Settings")] 
-    [SerializeField] private float gravity = -9.81f;
+    [SerializeField] public float gravity = -9.81f;
     [SerializeField] private float groundStickForce = 2f;
 
     [Header("Height Settings")] 
@@ -51,6 +51,7 @@ public class PlayerController : MonoBehaviour
     private float _headbobTimer;
     
     private bool _isGrounded;
+    private bool _dontFall = false;
     
     private Vector3 _moveVelocity;
     private Vector2 _moveInput;
@@ -89,7 +90,11 @@ public class PlayerController : MonoBehaviour
 
         CheckGround();
         HandleMovement();
-        HandleGravity();
+
+        if (!_dontFall)
+        {
+            HandleGravity();
+        }
         
         ApplyMovement();
         
@@ -208,7 +213,14 @@ public class PlayerController : MonoBehaviour
         }
 
         _verticalVelocity += gravity * Time.deltaTime;
-    }    
+    }
+
+    public void StopGravity()
+    {
+        _dontFall = true;
+        _verticalVelocity = 0f;
+        gravity = 0f;
+    }
 
     #endregion
 
