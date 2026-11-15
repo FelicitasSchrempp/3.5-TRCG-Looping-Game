@@ -19,9 +19,7 @@ public class Interaction : MonoBehaviour
     #region Interaction Functions
 
     public void Execute()
-    {
-        Debug.Log("executing");
-        
+    { 
         if (interactionGroups.Length < interactionIndex) return;
         
         InteractionGroup interactionGroup = interactionGroups[interactionIndex];

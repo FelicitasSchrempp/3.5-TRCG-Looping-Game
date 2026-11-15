@@ -12,8 +12,24 @@ public class SkyboxChanger : MonoBehaviour
     private int HashActionId = Animator.StringToHash("ActionID");
     
     
+    public UnityEvent OnTransitionStart;
+    public UnityEvent OnWakeUp;
+
     public NavMeshPatrol PatrolArchibald;
     public NavMeshPatrol PatrolNOTArchibald;
+    
+    public MenuManager menuManager;
+    
+    private MultipleInteractable middleTrigger;
+    private MultipleInteractable archibaldTrigger;
+    private MultipleInteractable NOTArchibaldTrigger;
+    private MultipleInteractable cliffTrigger;
+
+    private Interaction middleBadInteraction;
+    
+    public SceneLoader sceneLoader;
+    
+    public TMP_Text timeText;
     
     public Animator archibaldAnimator;
     public Animator notArchibaldAnimator;
@@ -21,17 +37,19 @@ public class SkyboxChanger : MonoBehaviour
     public Material daySkybox;
     public Material noonSkybox;
     public Material nightSkybox;
-
-    public UnityEvent OnTransitionStart;
-    public UnityEvent OnWakeUp;
+    
+    public GameObject directionalLight;
+    public GameObject sunSphere;
+    public GameObject item;
+    
+    public Collider middleCollider;
+    public Collider archibaldCollider;
+    public Collider NOTArchibaldCollider;
+    public Collider cliffCollider;
+    
+    private Light light;
     
     public Volume volume;
-    public GameObject directionalLight;
-    private Light light;
-
-    public GameObject sunSphere;
-
-    public GameObject item;
 
     [SerializeField] private float time;
     public float ReadTime => time;
@@ -41,19 +59,10 @@ public class SkyboxChanger : MonoBehaviour
     public bool alreadyAnimation = false;
     public bool timeInDialouge = false;
 
-    public SceneLoader sceneLoader;
+    public bool collectedItem = false;
+    public bool returnedItem = false;
     
-    public TMP_Text timeText;
-    
-    public Collider middleCollider;
-    public Collider archibaldCollider;
-    public Collider NOTArchibaldCollider;
-    public Collider cliffCollider;
-    
-    private MultipleInteractable middleTrigger;
-    private MultipleInteractable archibaldTrigger;
-    private MultipleInteractable NOTArchibaldTrigger;
-    private MultipleInteractable cliffTrigger;
+    public bool inWinMenu = false;
 
     private void Awake()
     {
@@ -64,6 +73,8 @@ public class SkyboxChanger : MonoBehaviour
         archibaldTrigger = archibaldCollider.gameObject.GetComponent<MultipleInteractable>();
         NOTArchibaldTrigger = NOTArchibaldCollider.gameObject.GetComponent<MultipleInteractable>();
         cliffTrigger = cliffCollider.gameObject.GetComponent<MultipleInteractable>();
+        
+        middleBadInteraction = middleTrigger.gameObject.GetComponent<Interaction>();
     }
 
     private void Start()
@@ -124,7 +135,15 @@ public class SkyboxChanger : MonoBehaviour
 
         if (time <= 5 && time >= 4.9f)
         {
-            StartCoroutine(Transition());
+            if (returnedItem)
+            {
+                menuManager.OpenWinMenu();
+            }
+            
+            else if (!returnedItem)
+            {
+                StartCoroutine(Transition());
+            }
         }
 
 
@@ -138,13 +157,13 @@ public class SkyboxChanger : MonoBehaviour
         OnTransitionStart?.Invoke();
 
         yield return new WaitForSeconds(1.5f);
-                
-        Debug.Log("RESET");
+        
         sceneLoader.LoadSceneByName("Prototype");
     }
 
     public void CallTransition()
     {
+        if (inWinMenu) return;
         StartCoroutine(Transition());
     }
 
@@ -164,6 +183,8 @@ public class SkyboxChanger : MonoBehaviour
         {
             PatrolArchibald.SetNextWaypoint(2);
         }
+
+        if (returnedItem) return;
         
         if (time >= 22 && time <= 23)
         {
@@ -211,6 +232,8 @@ public class SkyboxChanger : MonoBehaviour
             PatrolNOTArchibald.SetNextWaypoint(2);
         }
         
+        if (returnedItem) return;
+        
         if (time >= 22 && time <= 23)
         {
             PatrolNOTArchibald.SetNextWaypoint(3);
@@ -242,12 +265,19 @@ public class SkyboxChanger : MonoBehaviour
             NOTArchibaldCollider.enabled = false;
             archibaldTrigger.Unhover();
             NOTArchibaldTrigger.Unhover();
+
+            if (!returnedItem)
+            {
+                middleBadInteraction.SetInteractionIndex(1);
+            }
         }
         
         if (time >= 17.5 && time <= 18)
         {
             middleCollider.enabled = true;
         }
+        
+        if (returnedItem) return;
         
         if (time >= 23 && time <= 24)
         {
@@ -264,7 +294,18 @@ public class SkyboxChanger : MonoBehaviour
 
     private void KillItem()
     {
+        if (collectedItem) return;
         item.SetActive(false);
+    }
+
+    public void CollectedItem(bool collected)
+    {
+        collectedItem = collected;
+    }
+
+    public void ReturnItem(bool returned)
+    {
+        returnedItem = returned;
     }
 
     private void Hours()
