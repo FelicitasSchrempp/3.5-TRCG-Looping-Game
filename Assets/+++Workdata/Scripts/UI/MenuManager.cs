@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class MenuManager : MonoBehaviour
 {
     public static Action OnPause;
     
-    public SkyboxChanger skyboxChanger;
+    [FormerlySerializedAs("skyboxChanger")] public TimeManager timeManager;
     public PlayerInput playerInput;
     public PlayerController playerController;
     
@@ -36,7 +37,7 @@ public class MenuManager : MonoBehaviour
     public void Resume()
     {
         _currentMenu.SetActive(false);
-        skyboxChanger.SetTime(false);
+        timeManager.SetTime(false);
         
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
@@ -61,7 +62,7 @@ public class MenuManager : MonoBehaviour
         
         _currentMenu.SetActive(true);
         
-        skyboxChanger.SetTime(true);
+        timeManager.SetTime(true);
         
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
@@ -71,10 +72,10 @@ public class MenuManager : MonoBehaviour
     
     public void OpenWinMenu()
     {
-        if (skyboxChanger.inTransition) return;
+        if (timeManager.inTransition) return;
         
-        skyboxChanger.SetTime(true);
-        skyboxChanger.inWinMenu = true;
+        timeManager.SetTime(true);
+        timeManager.inWinMenu = true;
         playerInput.enabled = false;
         playerController.StopGravity();
         
