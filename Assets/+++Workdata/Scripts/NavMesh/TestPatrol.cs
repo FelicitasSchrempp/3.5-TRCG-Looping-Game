@@ -75,11 +75,17 @@ public class TestPatrol : MonoBehaviour
     public Transform target;
     
     private NavMeshPath path;
+    private NavMeshPath path2;
 
-    private int _timeOfArrival = 11;
+    private int _timeOfArrival = 8;
+    public float _timeOfDeparture;
     
-    private float _currentTime;
+    public float _currentTime;
     private float _elapsedTime;
+    public float _distance;
+    public float truedistance;
+    
+    public bool alreadyCalculated = false;
 
     #region Unity Functions
     private void Awake()
@@ -91,14 +97,14 @@ public class TestPatrol : MonoBehaviour
         _agent.autoBraking = waitAtWaypoint;
         _rb = GetComponent<Rigidbody>();
         
-        SetNewTarget(target);
+        path = new NavMeshPath();
+        _elapsedTime = 0.0f;
+        
+        //SetNewTarget(target);
     }
     
     private void Start()
     {
-        path = new NavMeshPath();
-        _elapsedTime = 0.0f;
-        
         _agent.updateRotation = false;
         _agent.updateUpAxis = false;
         
@@ -107,13 +113,86 @@ public class TestPatrol : MonoBehaviour
 
     private void CheckSchedule()
     {
-       float distance = Vector3.Distance(transform.position, path.corners[0]);
-       Debug.Log(distance);
+        if (path.corners.Length == 0) return;
+        
+        if (alreadyCalculated) return;
+        
+        for (int i = 0; i < path.corners.Length - 1; i++)
+        {
+            _distance += Vector3.Distance(path.corners[i], path.corners[i + 1]);
+        }
+        
+        alreadyCalculated = true;
+
+        float timeToGetThere = _distance / _agent.speed;
+        
+      //  float time = Vector3.Distance(transform.position, target.position) / _agent.speed;
+
+        timeToGetThere = timeToGetThere / 50;
+        Debug.Log(timeToGetThere);
+        
+        _timeOfDeparture = _timeOfArrival - timeToGetThere;
+       
+    }
+
+
+    private void CheckScheduleOLD()
+    {
+        if (path == null)
+        {
+            Debug.Log("path");
+            return;
+        }
+        
+       // NavMeshPath path2 = new NavMeshPath();
+        //NavMesh.CalculatePath(transform.position, target.position, NavMesh.AllAreas, path2);
+        //Debug.Log(path2.corners.Length);
+
+       /* _agent.SetPath() = NavMesh.CalculatePath(transform.position, target.position, NavMesh.AllAreas, path);
+
+        float _distance = 0;
+
+        for (int i = 1; i > path.corners.Length - 1; i++)
+        {
+            _distance += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+            Debug.Log(_distance);
+        }
+        */
+       
+       path2 = new NavMeshPath();
+       bool pathFound = NavMesh.CalculatePath(transform.position, target.position, NavMesh.AllAreas, path2);
+       
+       Debug.Log(path2.corners.Length);
+       
+       float truedistance = Vector3.Distance(transform.position, target.position); 
+       float distance = Vector3.Distance(transform.position, path2.corners[0]);
+       
+       Debug.LogError(truedistance);
+       Debug.Log(path2.corners[0]);
+    }
+
+    private void CheckTime()
+    {
+        if (_timeOfDeparture == 0) return;
+        
+        if (_currentTime >= _timeOfDeparture)
+        {
+            SetNewTarget(target);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        CheckTime();
+        CheckSchedule();
+
     }
 
     private void Update()
     {
         _currentTime = _timeManager.ReadTime;
+        
+        truedistance = Vector3.Distance(transform.position, target.position); 
         
         _elapsedTime += Time.deltaTime;
         if (_elapsedTime > 1.0f)
@@ -123,9 +202,11 @@ public class TestPatrol : MonoBehaviour
         }
         
         for (int i = 0; i < path.corners.Length - 1; i++)
+        {
             Debug.DrawLine(path.corners[i], path.corners[i + 1], Color.red);
+        }
         
-        CheckSchedule();
+        
         
         if (_hitWall) return;
 

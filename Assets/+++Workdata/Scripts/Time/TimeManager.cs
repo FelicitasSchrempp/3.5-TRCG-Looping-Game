@@ -38,14 +38,19 @@ public class TimeManager : MonoBehaviour
         time = 6;
     }
 
+    public void ShowTime()
+    {
+        Debug.Log(time);
+    }
+
     private void Update()
     {
         if (timeInDialouge) return;
         
-        time += Time.deltaTime * 0.3f; // * 10 fuer schneller
+        time += Time.deltaTime / 50; // * 10 fuer schneller
         
         
-        timeText.text = Mathf.Round(time).ToString();
+        timeText.text = time.ToString();
 
         /*  if (time >= 12 && time <= 20)
         {
