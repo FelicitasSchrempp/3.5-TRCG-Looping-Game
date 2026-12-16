@@ -8,6 +8,7 @@ public class TimeManager : MonoBehaviour
 {
     public UnityEvent OnTransitionStart;
     public UnityEvent OnWakeUp;
+    public UnityEvent OnDelayWakeUp;
     
     public MenuManager menuManager;
     public SceneLoader sceneLoader;
@@ -31,11 +32,18 @@ public class TimeManager : MonoBehaviour
     
      private void Start()
     {
-        OnWakeUp?.Invoke();
+        StartCoroutine(DelayedWakeUp());
         
         DaylightManager.OnDayReset?.Invoke();
         
         time = 6;
+    }
+
+    private IEnumerator DelayedWakeUp()
+    {
+        OnWakeUp?.Invoke();
+        yield return new  WaitForSeconds(3f); // 1.5 fuer schwarzblende timing
+        OnDelayWakeUp?.Invoke();
     }
 
     public void ShowTime()
@@ -86,22 +94,22 @@ public class TimeManager : MonoBehaviour
         */
     }
 
-    private IEnumerator Transition()
+    private IEnumerator Transition(string scene)
     {
         OnTransitionStart?.Invoke();
 
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(0.5f);
         
-        sceneLoader.LoadSceneByName("Prototype");
+        sceneLoader.LoadSceneByName(scene);
     }
 
-    public void CallTransition()
+    public void CallTransition(string scene)
     {
         if (inWinMenu) return;
 
         inTransition = true;
         
-        StartCoroutine(Transition());
+        StartCoroutine(Transition(scene));
     }
 
     public void SetTime(bool timeDialouge)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,7 +14,6 @@ public class PlayerInput : MonoBehaviour
   
   #endregion
   
-  
   private InputSystem_Actions _inputActions;
   
   private InputAction _moveAction;
@@ -26,6 +26,8 @@ public class PlayerInput : MonoBehaviour
   private InputAction _pauseAction;
   
   private Vector2 _moveInput;
+  
+  public bool inputEnabledOnStart = true;
   public Vector2 MoveInput => _moveInput;
   
   public Vector2 LookInput => _lookAction.ReadValue<Vector2>();
@@ -45,6 +47,14 @@ public class PlayerInput : MonoBehaviour
     _jumpAction = _inputActions.Player.Jump;
     
     _pauseAction = _inputActions.UI.Pause;
+  }
+
+  private void Start()
+  {
+    if (!inputEnabledOnStart)
+    {
+      DisableInputs();
+    }
   }
 
   private void OnEnable()

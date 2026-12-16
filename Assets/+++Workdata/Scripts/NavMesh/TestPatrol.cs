@@ -77,7 +77,7 @@ public class TestPatrol : MonoBehaviour
     private NavMeshPath path;
     private NavMeshPath path2;
 
-    private int _timeOfArrival = 8;
+    public float _timeOfArrival = 9;
     public float _timeOfDeparture;
     
     public float _currentTime;
@@ -179,6 +179,12 @@ public class TestPatrol : MonoBehaviour
         {
             SetNewTarget(target);
         }
+    }
+
+    public void ChangeTargetAndTime(Transform newTarget, float newTime)
+    {
+        target = newTarget;
+        _timeOfArrival = newTime;
     }
 
     private void FixedUpdate()

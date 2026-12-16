@@ -6,10 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/+++Workdata/Scenes/Explanation.unity
-    guid: 638c5973dd72b8541bd72cad0a3f7d70
+    path: Assets/+++Workdata/Scenes/MainMenu.unity
+    guid: 7f524740677562b4ca6c8fb5cf10c972
   - enabled: 1
-    path: Assets/+++Workdata/Scenes/Prototype.unity
-    guid: 1d10b1f021358464e993a25adb678ff8
+    path: Assets/+++Workdata/Scenes/FirstChangeSceneTest.unity
+    guid: d4e75c701bc8648499f09b726d9c7ca1
+  - enabled: 1
+    path: Assets/+++Workdata/Scenes/SecondChangeSceneTest.unity
+    guid: 345c6ed7539f4324889ef47609e8537a
+  - enabled: 1
+    path: Assets/+++Workdata/Scenes/Game Mechanics.unity
+    guid: e5b7c1a1b2137394082084bec32457f3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

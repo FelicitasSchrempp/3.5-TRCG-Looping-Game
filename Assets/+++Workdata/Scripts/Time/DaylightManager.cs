@@ -93,7 +93,6 @@ public class DaylightManager : MonoBehaviour
     
     #endregion
 
-
     #region Sun Sphere
 
     public void StopSunMovement(bool ballDialouge)
