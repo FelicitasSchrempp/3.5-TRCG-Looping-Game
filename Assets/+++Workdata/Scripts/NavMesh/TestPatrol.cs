@@ -6,6 +6,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
+using UnityEngine.Experimental.AI;
 using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(CapsuleCollider))]
@@ -15,6 +16,7 @@ using Random = UnityEngine.Random;
 public class TestPatrol : MonoBehaviour
 {
     public static Action<int> OnGoToWaypoint;
+    public static Action OnSceneEnter;
     
     private int HashMovementValue = Animator.StringToHash("MovementValue");
     private int HashDirX = Animator.StringToHash("XDirection");
@@ -69,6 +71,8 @@ public class TestPatrol : MonoBehaviour
 
     #endregion
     
+    public SaveData saveData;
+    
     private TimeManager _timeManager;
     
     
@@ -77,6 +81,8 @@ public class TestPatrol : MonoBehaviour
     private NavMeshPath path;
     private NavMeshPath path2;
 
+    public int lastCorner = 0;
+    
     public float _timeOfArrival = 9;
     public float _timeOfDeparture;
     
@@ -84,8 +90,14 @@ public class TestPatrol : MonoBehaviour
     private float _elapsedTime;
     public float _distance;
     public float truedistance;
+
+    private float _timeSinceLastInScene;
+    private float _distanceTravelledWhileGone;
     
     public bool alreadyCalculated = false;
+    
+    public string playerPrefKey = "default";
+
 
     #region Unity Functions
     private void Awake()
@@ -105,6 +117,12 @@ public class TestPatrol : MonoBehaviour
     
     private void Start()
     {
+        if (PlayerPrefs.HasKey(playerPrefKey))
+        {
+            saveData = JsonManager.LoadFromPlayerPref<SaveData>(playerPrefKey);
+            //LoadGame();
+        }
+        
         _agent.updateRotation = false;
         _agent.updateUpAxis = false;
         
@@ -121,18 +139,59 @@ public class TestPatrol : MonoBehaviour
         {
             _distance += Vector3.Distance(path.corners[i], path.corners[i + 1]);
         }
-        
+
         alreadyCalculated = true;
 
         float timeToGetThere = _distance / _agent.speed;
         
       //  float time = Vector3.Distance(transform.position, target.position) / _agent.speed;
 
-        timeToGetThere = timeToGetThere / 50;
-        Debug.Log(timeToGetThere);
+        timeToGetThere = timeToGetThere / 20;
+        //Debug.Log(timeToGetThere);
         
         _timeOfDeparture = _timeOfArrival - timeToGetThere;
        
+    }
+
+    public void GetIntoPosition()
+    {
+        transform.position = saveData.saveSlots[0].npcPosition;
+        _timeSinceLastInScene = _currentTime - saveData.saveSlots[0].lastTimeInFirstScene;
+        
+        _distanceTravelledWhileGone = _timeSinceLastInScene * _agent.speed;
+        _distanceTravelledWhileGone = _distanceTravelledWhileGone / 20;
+
+        lastCorner = saveData.saveSlots[0].lastNpcCorner;
+        
+        Debug.Log(_timeSinceLastInScene);
+        Debug.Log(_distanceTravelledWhileGone);
+        Debug.Log(lastCorner);
+
+        if (path != null)
+        {
+            Vector3 direction = Vector3.zero;
+            
+            if (path.corners.Length < 2)
+            {
+                direction = target.position - transform.position;
+            }
+            else
+            { 
+                direction = path.corners[lastCorner + 1] - path.corners[lastCorner];
+            }
+            
+            gameObject.transform.position = gameObject.transform.position + (_distanceTravelledWhileGone * direction);
+        }
+    }
+
+    private void CheckCorners()
+    {
+        if (path.corners.Length == 0) return;
+        
+        if (transform.position == path.corners[lastCorner + 1])
+        {
+            lastCorner++;
+        }
     }
 
 
@@ -191,11 +250,12 @@ public class TestPatrol : MonoBehaviour
     {
         CheckTime();
         CheckSchedule();
-
     }
 
     private void Update()
     {
+        CheckCorners();
+        
         _currentTime = _timeManager.ReadTime;
         
         truedistance = Vector3.Distance(transform.position, target.position); 
@@ -250,11 +310,15 @@ public class TestPatrol : MonoBehaviour
     private void OnEnable()
     {
         OnGoToWaypoint += SetNextWaypoint;
+
+        OnSceneEnter += GetIntoPosition;
     }
 
     private void OnDisable()
     {
         OnGoToWaypoint -= SetNextWaypoint;
+        
+        OnSceneEnter -= GetIntoPosition;
     }
     
     private void LateUpdate()

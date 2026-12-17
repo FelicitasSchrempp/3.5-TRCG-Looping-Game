@@ -4,7 +4,6 @@ using UnityEngine;
 [Serializable]
 public class SaveData
 {
-    
     public SettingsData settingsData;
     public SaveSlot[] saveSlots = new SaveSlot[4];
 }
@@ -22,4 +21,9 @@ public class SettingsData
 public class SaveSlot
 {
     public Vector3 playerPosition;
+    public float time;
+    
+    public Vector3 npcPosition;
+    public float lastTimeInFirstScene;
+    public int lastNpcCorner;
 }

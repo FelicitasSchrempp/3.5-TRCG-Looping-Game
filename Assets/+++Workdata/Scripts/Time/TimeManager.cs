@@ -12,6 +12,7 @@ public class TimeManager : MonoBehaviour
     
     public MenuManager menuManager;
     public SceneLoader sceneLoader;
+    public SaveData saveData;
     
     public TMP_Text timeText;
     
@@ -20,10 +21,14 @@ public class TimeManager : MonoBehaviour
     [SerializeField] private float time;
     public float ReadTime => time;
     
+    public int saveSlotIndex = 0;
+    
     public bool timeInDialouge = false;
     public bool collectedItem = false;
     public bool inWinMenu = false;
     public bool inTransition = false;
+    
+    public string playerPrefKey = "default";
     
     private void Awake()
     {
@@ -31,18 +36,31 @@ public class TimeManager : MonoBehaviour
     }
     
      private void Start()
-    {
+     {
         StartCoroutine(DelayedWakeUp());
         
         DaylightManager.OnDayReset?.Invoke();
+
+        if (PlayerPrefs.HasKey(playerPrefKey))
+        {
+            saveData = JsonManager.LoadFromPlayerPref<SaveData>(playerPrefKey);
+            //LoadGame();
+        }
         
-        time = 6;
+        if (saveData.saveSlots[saveSlotIndex].time == 0)
+        {
+            time = 6;
+            return;
+        }
+        
+        time = saveData.saveSlots[saveSlotIndex].time;
+        TestPatrol.OnSceneEnter?.Invoke();
     }
 
     private IEnumerator DelayedWakeUp()
     {
         OnWakeUp?.Invoke();
-        yield return new  WaitForSeconds(3f); // 1.5 fuer schwarzblende timing
+        yield return new  WaitForSeconds(1.5f); // 1.5 fuer schwarzblende timing
         OnDelayWakeUp?.Invoke();
     }
 
@@ -55,10 +73,10 @@ public class TimeManager : MonoBehaviour
     {
         if (timeInDialouge) return;
         
-        time += Time.deltaTime / 50; // * 10 fuer schneller
+        time += Time.deltaTime / 20; // * 10 fuer schneller
         
         
-        timeText.text = time.ToString();
+        timeText.text = Mathf.Round(time).ToString();
 
         /*  if (time >= 12 && time <= 20)
         {

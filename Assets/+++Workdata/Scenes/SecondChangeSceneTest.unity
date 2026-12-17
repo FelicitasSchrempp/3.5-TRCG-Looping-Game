@@ -2205,6 +2205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be4ba8353c88b90459818e7346af128f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
+  inputEnabledOnStart: 0
 --- !u!114 &342215387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3544,13 +3545,30 @@ MonoBehaviour:
         m_CallState: 2
   menuManager: {fileID: 1513786298}
   sceneLoader: {fileID: 1075298678}
+  saveData:
+    settingsData:
+      masterSoundValue: 0.75
+      fullscreenMode: 0
+      motionBlurValue: 0
+      brightnessValue: 0
+    saveSlots:
+    - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
+    - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
+    - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
+    - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
   timeText: {fileID: 1097757995}
   volume: {fileID: 1446430820}
   time: 0
+  saveSlotIndex: 0
   timeInDialouge: 0
   collectedItem: 0
   inWinMenu: 0
   inTransition: 0
+  playerPrefKey: default
 --- !u!4 &629791641 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 02d9aa4c9b908284e98dbddd5e89f917, type: 3}
@@ -6054,6 +6072,18 @@ MonoBehaviour:
   onTriggerEnter:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1404653648}
+        m_TargetAssemblyTypeName: PlayerPrefSaveManager, Assembly-CSharp
+        m_MethodName: SaveGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: FirstChangeSceneTest
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 622368511}
         m_TargetAssemblyTypeName: TimeManager, Assembly-CSharp
         m_MethodName: CallTransition
@@ -6890,7 +6920,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1404653647
 Transform:
   m_ObjectHideFlags: 0
@@ -6927,9 +6957,13 @@ MonoBehaviour:
       brightnessValue: 0
     saveSlots:
     - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
     - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
     - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
     - playerPosition: {x: 0, y: 0, z: 0}
+      time: 0
   saveSlotIndex: 0
 --- !u!1 &1446430819
 GameObject:
