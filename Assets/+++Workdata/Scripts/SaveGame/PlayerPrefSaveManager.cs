@@ -3,18 +3,24 @@ using UnityEngine;
 
 public class PlayerPrefSaveManager : MonoBehaviour
 {
+    public static Action<SaveData.SceneModeLoad> OnSceneExit;
+    
     public string playerPrefKey = "default";
     
     public SaveData saveData;
 
     public int saveSlotIndex = 0;
     
-    private TimeManager _timeManager;
+    private NEWTestTimeManager _timeManager;
     private float _currentTime;
+
+    private SaveData.SceneModeLoad _sceneModeLoad;
+    
+    
 
     private void Start()
     {
-        _timeManager = FindAnyObjectByType<TimeManager>();
+        _timeManager = FindAnyObjectByType<NEWTestTimeManager>();
         
         if (PlayerPrefs.HasKey(playerPrefKey))
         {
@@ -30,21 +36,46 @@ public class PlayerPrefSaveManager : MonoBehaviour
         _currentTime = _timeManager.ReadTime;
     }
 
+    private void OnEnable()
+    {
+        OnSceneExit += SetSceneMode;
+    }
+
+    private void OnDisable()
+    {
+        OnSceneExit -= SetSceneMode;
+    }
+
     public void SaveGame()
     {
+        saveData.sceneMode = _sceneModeLoad;
         Vector3 playerPosition = GameObject.FindAnyObjectByType<PlayerController>().transform.position;
         saveData.saveSlots[saveSlotIndex].playerPosition = playerPosition;
         saveData.saveSlots[saveSlotIndex].time = _currentTime;
-        saveData.saveSlots[saveSlotIndex].npcPosition = GameObject.FindAnyObjectByType<TestPatrol>().transform.position;
         saveData.saveSlots[saveSlotIndex].lastTimeInFirstScene = _currentTime;
-        saveData.saveSlots[saveSlotIndex].lastNpcCorner = GameObject.FindAnyObjectByType<TestPatrol>().lastCorner;
         
         JsonManager.SaveToPlayerPref(playerPrefKey, saveData);
+
+        if (FindAnyObjectByType<TestPatrol>() != null)
+        {
+            saveData.saveSlots[saveSlotIndex].npcPosition = GameObject.FindAnyObjectByType<TestPatrol>().transform.position;
+            saveData.saveSlots[saveSlotIndex].lastNpcCorner = GameObject.FindAnyObjectByType<TestPatrol>().lastCorner;
+            saveData.saveSlots[saveSlotIndex].timeOfDeparture = GameObject.FindAnyObjectByType<TestPatrol>().timeOfDeparture;
+        }
+        
+        JsonManager.SaveToPlayerPref(playerPrefKey, saveData);
+        
+        Debug.Log("saved game" + _currentTime);
     }
 
     public void LoadGame()
     { 
         GameObject.FindAnyObjectByType<PlayerController>().transform.position = saveData.saveSlots[saveSlotIndex].playerPosition;
+    }
+
+    private void SetSceneMode(SaveData.SceneModeLoad mode)
+    {
+        _sceneModeLoad = mode;
     }
 
     

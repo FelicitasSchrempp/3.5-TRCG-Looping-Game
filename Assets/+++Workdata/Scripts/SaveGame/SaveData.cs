@@ -6,6 +6,15 @@ public class SaveData
 {
     public SettingsData settingsData;
     public SaveSlot[] saveSlots = new SaveSlot[4];
+
+    public enum SceneModeLoad
+    {
+        newGame,
+        dayReset,
+        sceneTransition,
+        loadGame
+    }
+    public SceneModeLoad sceneMode = SceneModeLoad.newGame;
 }
 
 [Serializable]
@@ -25,5 +34,6 @@ public class SaveSlot
     
     public Vector3 npcPosition;
     public float lastTimeInFirstScene;
+    public float timeOfDeparture;
     public int lastNpcCorner;
 }

@@ -30,8 +30,20 @@ public class TimeManager : MonoBehaviour
     
     public string playerPrefKey = "default";
     
+    public static TimeManager instance;
+    
     private void Awake()
     {
+        if (instance == null)
+        {
+            DontDestroyOnLoad(this.gameObject);
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+        
         volume.weight = 1;
     }
     
