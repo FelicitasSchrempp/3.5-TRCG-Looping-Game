@@ -6225,9 +6225,9 @@ MonoBehaviour:
           m_StringArgument: FirstChangeSceneTest
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 627107961}
-        m_TargetAssemblyTypeName: BlendManager, Assembly-CSharp
-        m_MethodName: CallTransition
+      - m_Target: {fileID: 1137511587}
+        m_TargetAssemblyTypeName: SetSceneMode, Assembly-CSharp
+        m_MethodName: Transition
         m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -7169,7 +7169,7 @@ MonoBehaviour:
   m_IsGlobal: 1
   priority: 0
   blendDistance: 0
-  weight: 0
+  weight: 1
   sharedProfile: {fileID: 11400000, guid: 900fb5845973bf1439a02dc8da096ec5, type: 2}
 --- !u!4 &1446430821
 Transform:

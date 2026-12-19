@@ -156,12 +156,14 @@ public class TestPatrol : MonoBehaviour
 
     public void GetIntoPosition()
     {
+        Debug.Log("Hello there");
+        
         if (saveData.sceneMode != SaveData.SceneModeLoad.sceneTransition) return;
-
+        
+        Debug.Log("GetIntoPosition");
+        
         if (_currentTime >= saveData.saveSlots[0].timeOfDeparture)
         {
-            Debug.Log("GetIntoPosition");
-
             transform.position = saveData.saveSlots[0].npcPosition;
             _timeSinceLastInScene = _currentTime - saveData.saveSlots[0].lastTimeInFirstScene;
 

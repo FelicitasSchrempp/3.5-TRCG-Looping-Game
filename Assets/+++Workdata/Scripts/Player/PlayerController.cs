@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -68,6 +69,7 @@ public class PlayerController : MonoBehaviour
     
     [SerializeField] private bool _isGrounded;
     private bool _dontFall;
+    private bool _doTemporaryMovement = false;
     
     private Vector3 _moveVelocity;
     private Vector2 _moveInput;
@@ -121,6 +123,12 @@ public class PlayerController : MonoBehaviour
 
         CheckGround();
         HandleMovement();
+
+        if (_doTemporaryMovement)
+        {
+            HandleTemporaryMovement();
+        }
+        
         HandleGravity();
         
         ApplyMovement();
@@ -192,6 +200,23 @@ public class PlayerController : MonoBehaviour
         _lookVerticalSensitivity = inputDeviceType == InputDeviceType.KeyboardMouse
             ? lookMouseVerticalSensitivity
             : lookControllerVerticalSensitivity;
+    }
+
+    public void StartTemporaryMovement(float time)
+    {
+        StartCoroutine(MoveTemporary(time));
+    }
+
+    private void HandleTemporaryMovement()
+    {
+        _characterController.Move((Vector3.left * _currentSpeed) * Time.deltaTime);
+    }
+
+    private IEnumerator MoveTemporary(float time)
+    {
+        _doTemporaryMovement = true;
+        yield return new WaitForSeconds(time);
+        _doTemporaryMovement = false;
     }
     
     #endregion

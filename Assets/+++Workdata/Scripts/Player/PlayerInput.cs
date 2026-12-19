@@ -47,20 +47,22 @@ public class PlayerInput : MonoBehaviour
     _jumpAction = _inputActions.Player.Jump;
     
     _pauseAction = _inputActions.UI.Pause;
-  }
-
-  private void Start()
-  {
+    
     if (!inputEnabledOnStart)
     {
       DisableInputs();
     }
   }
 
+  private void Start()
+  {
+   
+  }
+
   private void OnEnable()
   {
     SubscribeInputs();
-    EnableInputs();
+   // EnableInputs();
   }
 
   private void OnDisable()
